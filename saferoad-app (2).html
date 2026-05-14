@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SafeRoad — Smart Roadside & Women Safety Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --ink:#07070f;
+  --surface:#0c0c1a;
+  --card:#111126;
+  --card2:#161630;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --muted:rgba(255,255,255,0.38);
+  --body:rgba(255,255,255,0.72);
+  --white:#ffffff;
+
+  --u1:#7b6ef6;--u2:#a78bfa;--u3:#c4b5fd;
+  --p1:#0ecf96;--p2:#5eead4;--p3:#a7f3d0;
+  --a1:#f97316;--a2:#fb923c;--a3:#fdba74;
+  --s1:#f43f5e;--s2:#fb7185;--s3:#fda4af;
+
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;--r32:32px;--rpill:999px;
+  --font-d:'Syne',sans-serif;
+  --font-b:'Outfit',sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+  --t:.25s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-b);
+  background:var(--ink);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* noise overlay */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.45;
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.screen{display:none;min-height:100vh;animation:fadeUp .4s var(--ease) both}
+.screen.show{display:flex;flex-direction:column}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════ */
+h1,h2,h3,h4,h5{font-family:var(--font-d)}
+.text-muted{color:var(--muted)}
+.text-body{color:var(--body)}
+.text-sm{font-size:13px}
+.text-xs{font-size:11px}
+
+/* ═══════════════════════════════════════════
+   GRADIENT TEXT
+═══════════════════════════════════════════ */
+.grad-user{background:linear-gradient(135deg,var(--u1),var(--u2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-prov{background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-admin{background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-sos{background:linear-gradient(135deg,var(--s1),var(--s2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font-b);font-size:14px;font-weight:600;letter-spacing:.01em;
+  padding:11px 22px;border-radius:var(--r12);border:none;cursor:pointer;
+  transition:all var(--t) var(--ease);position:relative;overflow:hidden;
+  white-space:nowrap;user-select:none;
+}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background var(--t)}
+.btn:hover::after{background:rgba(255,255,255,.09)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+
+.btn-u{background:linear-gradient(135deg,var(--u1),var(--u2));color:#fff;box-shadow:0 6px 20px rgba(123,110,246,.4)}
+.btn-u:hover{box-shadow:0 8px 28px rgba(123,110,246,.55)}
+.btn-p{background:linear-gradient(135deg,var(--p1),var(--p2));color:#031a13;box-shadow:0 6px 20px rgba(14,207,150,.35)}
+.btn-p:hover{box-shadow:0 8px 28px rgba(14,207,150,.5)}
+.btn-a{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 6px 20px rgba(249,115,22,.38)}
+.btn-a:hover{box-shadow:0 8px 28px rgba(249,115,22,.55)}
+.btn-sos{background:linear-gradient(135deg,var(--s1),var(--s2));color:#fff;box-shadow:0 6px 20px rgba(244,63,94,.45)}
+.btn-sos:hover{box-shadow:0 8px 28px rgba(244,63,94,.6)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--body);border:1px solid var(--border2)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);color:#fff;border-color:rgba(255,255,255,.2)}
+.btn-danger{background:rgba(244,63,94,.12);color:#fb7185;border:1px solid rgba(244,63,94,.25)}
+.btn-danger:hover{background:rgba(244,63,94,.22)}
+.btn-success{background:rgba(14,207,150,.1);color:var(--p1);border:1px solid rgba(14,207,150,.25)}
+.btn-success:hover{background:rgba(14,207,150,.2)}
+
+.btn-lg{padding:14px 28px;font-size:15px;border-radius:var(--r16)}
+.btn-sm{padding:7px 16px;font-size:12px;border-radius:var(--r8)}
+.btn-full{width:100%}
+.btn-icon{padding:9px;border-radius:var(--r8);aspect-ratio:1}
+
+/* ═══════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════ */
+.field{display:flex;flex-direction:column;gap:5px}
+.label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.input,.select,.textarea{
+  background:rgba(255,255,255,.05);border:1px solid var(--border2);
+  border-radius:var(--r12);padding:12px 16px;
+  font-family:var(--font-b);font-size:14px;color:var(--white);
+  outline:none;width:100%;transition:all var(--t);
+}
+.input::placeholder,.textarea::placeholder{color:rgba(255,255,255,.22)}
+.input:focus,.select:focus,.textarea:focus{border-color:rgba(123,110,246,.6);box-shadow:0 0 0 3px rgba(123,110,246,.1)}
+.input-p:focus{border-color:rgba(14,207,150,.5);box-shadow:0 0 0 3px rgba(14,207,150,.09)}
+.input-a:focus{border-color:rgba(249,115,22,.5);box-shadow:0 0 0 3px rgba(249,115,22,.09)}
+.select{cursor:pointer}
+.select option{background:var(--card)}
+.textarea{resize:vertical;min-height:80px}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r20);padding:24px;
+  transition:border-color var(--t),transform var(--t);
+}
+.card:hover{border-color:var(--border2)}
+.card-hover:hover{transform:translateY(-2px)}
+.card-sm{border-radius:var(--r16);padding:18px}
+.glass{
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--r20);
+}
+
+/* ═══════════════════════════════════════════
+   BADGE / STATUS
+═══════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--rpill);font-size:11px;font-weight:600}
+.badge-pending{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.badge-accepted{background:rgba(14,207,150,.1);color:var(--p1);border:1px solid rgba(14,207,150,.18)}
+.badge-completed{background:rgba(123,110,246,.12);color:var(--u2);border:1px solid rgba(123,110,246,.2)}
+.badge-rejected{background:rgba(244,63,94,.1);color:var(--s2);border:1px solid rgba(244,63,94,.18)}
+.badge-online{background:rgba(14,207,150,.1);color:var(--p1);border:1px solid rgba(14,207,150,.2)}
+.badge-sos{background:rgba(244,63,94,.15);color:#ff6b8a;border:1px solid rgba(244,63,94,.3);animation:sosPulse 1.5s ease infinite}
+@keyframes sosPulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ═══════════════════════════════════════════
+   NAV / TOPBAR
+═══════════════════════════════════════════ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:60px;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(7,7,15,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.logo{font-family:var(--font-d);font-size:20px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--u1),var(--s2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-right{display:flex;align-items:center;gap:10px}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR + LAYOUT
+═══════════════════════════════════════════ */
+.dash-layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh;padding-top:60px}
+.sidebar{
+  background:var(--card);border-right:1px solid var(--border);
+  padding:20px 12px;position:sticky;top:60px;height:calc(100vh - 60px);
+  overflow-y:auto;display:flex;flex-direction:column;gap:2px;
+}
+.sidebar-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;padding:14px 12px 5px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:var(--r12);font-size:13.5px;font-weight:500;color:var(--body);
+  cursor:pointer;transition:all var(--t);border:1px solid transparent;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--white)}
+.nav-item.active-u{background:rgba(123,110,246,.12);color:var(--u2);border-color:rgba(123,110,246,.18)}
+.nav-item.active-p{background:rgba(14,207,150,.09);color:var(--p1);border-color:rgba(14,207,150,.18)}
+.nav-item.active-a{background:rgba(249,115,22,.1);color:var(--a2);border-color:rgba(249,115,22,.18)}
+.nav-item .ni{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+
+.main{padding:32px;overflow-y:auto}
+
+/* ═══════════════════════════════════════════
+   STATS GRID
+═══════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--r16);
+  padding:20px;transition:all var(--t);
+}
+.stat:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-icon{width:38px;height:38px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px}
+.stat-val{font-family:var(--font-d);font-size:26px;font-weight:800;margin-bottom:3px}
+.stat-sub{font-size:12px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════ */
+.tbl-wrap{border-radius:var(--r16);border:1px solid var(--border);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:rgba(255,255,255,.03)}
+th{padding:11px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--body);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+td strong{color:var(--white)}
+
+/* ═══════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════ */
+.progress{height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;transition:width 1.2s var(--ease)}
+
+/* ═══════════════════════════════════════════
+   SOS BUTTON
+═══════════════════════════════════════════ */
+.sos-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.sos-ring{position:absolute;border-radius:50%;border:2px solid rgba(244,63,94,.5);inset:-18px;animation:ring 2s ease-out infinite;pointer-events:none}
+.sos-ring:nth-child(2){inset:-34px;animation-delay:.65s}
+.sos-ring:nth-child(3){inset:-52px;animation-delay:1.3s}
+@keyframes ring{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
+.sos-btn{
+  width:148px;height:148px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff6b85,var(--s1) 60%,#b5153a);
+  border:3px solid rgba(244,63,94,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .18s;
+  box-shadow:0 0 48px rgba(244,63,94,.4),0 16px 40px rgba(244,63,94,.25);
+  font-family:var(--font-d);color:#fff;user-select:none;
+}
+.sos-btn:hover{transform:scale(1.06);box-shadow:0 0 70px rgba(244,63,94,.6),0 20px 50px rgba(244,63,94,.35)}
+.sos-btn:active{transform:scale(.96)}
+.sos-btn.active{background:radial-gradient(circle at 35% 30%,#34efa0,var(--p1) 60%,#05724d);border-color:rgba(14,207,150,.35);box-shadow:0 0 48px rgba(14,207,150,.4)}
+.sos-label{font-size:26px;font-weight:800;letter-spacing:.04em}
+.sos-sub{font-size:11px;font-weight:500;opacity:.8;margin-top:2px}
+
+/* ═══════════════════════════════════════════
+   CONTACT CARD
+═══════════════════════════════════════════ */
+.contact-card{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:var(--r12);padding:14px 16px;transition:border-color var(--t);
+}
+.contact-card:hover{border-color:rgba(244,63,94,.25)}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   SERVICE CARDS
+═══════════════════════════════════════════ */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.svc-card{
+  background:var(--card2);border:2px solid var(--border);
+  border-radius:var(--r16);padding:18px;cursor:pointer;
+  transition:all var(--t);text-align:left;width:100%;
+}
+.svc-card:hover{border-color:rgba(123,110,246,.35);transform:translateY(-2px)}
+.svc-card.sel{border-color:var(--u1);background:rgba(123,110,246,.1);box-shadow:0 0 0 1px rgba(123,110,246,.25)}
+.svc-icon{width:42px;height:42px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.svc-name{font-family:var(--font-d);font-size:14px;font-weight:700;margin-bottom:3px}
+.svc-desc{font-size:12px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════
+   REQUEST CARD (provider)
+═══════════════════════════════════════════ */
+.req-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--r16);padding:18px;transition:border-color var(--t)}
+.req-card:hover{border-color:var(--border2)}
+.req-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.req-meta span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.overlay.open{display:flex;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--r24);padding:36px;width:100%;max-width:460px;
+  animation:modalPop .28s var(--ease);
+}
+@keyframes modalPop{from{opacity:0;transform:scale(.93) translateY(16px)}to{opacity:1;transform:none}}
+.modal-title{font-family:var(--font-d);font-size:22px;font-weight:800;margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+
+/* ═══════════════════════════════════════════
+   TOASTS
+═══════════════════════════════════════════ */
+#toasts{position:fixed;top:16px;right:16px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--card2);border:1px solid var(--border2);border-radius:var(--r12);
+  padding:13px 18px;font-size:13px;color:var(--white);
+  display:flex;align-items:center;gap:10px;min-width:260px;max-width:340px;
+  pointer-events:auto;animation:tIn .3s var(--ease);box-shadow:0 8px 30px rgba(0,0,0,.45);
+}
+@keyframes tIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.toast.success{border-color:rgba(14,207,150,.3)}
+.toast.error{border-color:rgba(244,63,94,.3)}
+.toast.info{border-color:rgba(123,110,246,.3)}
+.toast.warn{border-color:rgba(251,191,36,.3)}
+.t-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px;line-height:1}
+.t-close:hover{color:#fff}
+
+/* ═══════════════════════════════════════════
+   CHART (CSS bar)
+═══════════════════════════════════════════ */
+.chart{display:flex;align-items:flex-end;gap:6px;height:110px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height 1.1s var(--ease)}
+.bar-label{font-size:10px;color:var(--muted)}
+.bar-val{font-size:10px;font-weight:700;color:var(--body)}
+
+/* ═══════════════════════════════════════════
+   PILL / CHIP
+═══════════════════════════════════════════ */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:var(--rpill);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border2);background:rgba(255,255,255,.04)}
+.dot{width:6px;height:6px;border-radius:50%;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+
+/* ═══════════════════════════════════════════
+   FILTER TABS
+═══════════════════════════════════════════ */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{padding:7px 16px;border-radius:var(--rpill);font-size:12px;font-weight:600;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--body);cursor:pointer;transition:all var(--t)}
+.filter-btn:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.filter-btn.active-u{background:rgba(123,110,246,.15);color:var(--u2);border-color:rgba(123,110,246,.3)}
+.filter-btn.active-p{background:rgba(14,207,150,.12);color:var(--p1);border-color:rgba(14,207,150,.28)}
+.filter-btn.active-a{background:rgba(249,115,22,.12);color:var(--a2);border-color:rgba(249,115,22,.28)}
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ═══════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════ */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .65s linear infinite;flex-shrink:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════════════════
+   GLOW BLOBS
+═══════════════════════════════════════════ */
+.blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+
+/* ═══════════════════════════════════════════
+   LANDING HERO SPECIFIC
+═══════════════════════════════════════════ */
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:860px}
+.role-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r24);
+  padding:36px 26px;text-align:center;cursor:pointer;
+  transition:all .3s var(--ease);position:relative;overflow:hidden;
+}
+.role-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}
+.role-card-u::before{background:radial-gradient(ellipse at 50% 0%,rgba(123,110,246,.14),transparent 70%)}
+.role-card-p::before{background:radial-gradient(ellipse at 50% 0%,rgba(14,207,150,.12),transparent 70%)}
+.role-card-a::before{background:radial-gradient(ellipse at 50% 0%,rgba(249,115,22,.12),transparent 70%)}
+.role-card:hover::before{opacity:1}
+.role-card:hover{transform:translateY(-6px)}
+.role-card-u:hover{border-color:rgba(123,110,246,.45);box-shadow:0 20px 50px rgba(123,110,246,.18)}
+.role-card-p:hover{border-color:rgba(14,207,150,.4);box-shadow:0 20px 50px rgba(14,207,150,.13)}
+.role-card-a:hover{border-color:rgba(249,115,22,.4);box-shadow:0 20px 50px rgba(249,115,22,.13)}
+.role-icon{width:68px;height:68px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.role-title{font-family:var(--font-d);font-size:17px;font-weight:800;margin-bottom:7px}
+.role-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:22px}
+
+/* ═══════════════════════════════════════════
+   LOGIN FORM
+═══════════════════════════════════════════ */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:40px 24px;position:relative;overflow:hidden;
+}
+.login-box{
+  width:100%;max-width:430px;position:relative;z-index:1;
+  background:var(--card);border-radius:var(--r24);padding:42px;
+}
+
+/* ═══════════════════════════════════════════
+   TOGGLE SWITCH
+═══════════════════════════════════════════ */
+.toggle-wrap{display:flex;align-items:center;gap:10px;cursor:pointer}
+.toggle{width:40px;height:22px;background:rgba(255,255,255,.1);border-radius:99px;position:relative;transition:background var(--t);flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform var(--t);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle.on{background:var(--p1)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* ═══════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════ */
+.flex{display:flex}.flex-col{flex-direction:column}
+.items-center{align-items:center}.items-start{align-items:flex-start}
+.justify-between{justify-content:space-between}.justify-center{justify-content:center}
+.gap2{gap:8px}.gap3{gap:12px}.gap4{gap:16px}.gap6{gap:24px}
+.w-full{width:100%}.mt1{margin-top:6px}.mt2{margin-top:12px}.mt3{margin-top:18px}.mt4{margin-top:24px}
+.mb1{margin-bottom:6px}.mb2{margin-bottom:12px}.mb3{margin-bottom:18px}.mb4{margin-bottom:24px}
+.bold{font-weight:700}.section-head{font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:14px}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.info-box{background:rgba(123,110,246,.07);border:1px solid rgba(123,110,246,.15);border-radius:var(--r12);padding:14px 16px;font-size:13px;color:var(--u2)}
+.warn-box{background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.2);border-radius:var(--r12);padding:14px 16px;font-size:13px;color:var(--a2)}
+.danger-box{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.22);border-radius:var(--r12);padding:14px 16px;font-size:13px;color:var(--s2)}
+.success-box{background:rgba(14,207,150,.07);border:1px solid rgba(14,207,150,.2);border-radius:var(--r12);padding:14px 16px;font-size:13px;color:var(--p1)}
+
+@media(max-width:768px){
+  .dash-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .hero-grid{grid-template-columns:1fr}
+  .two-col,.three-col,.svc-grid{grid-template-columns:1fr}
+  .main{padding:20px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<!-- ══════════════════════════════════════════
+     PORTAL — LANDING
+══════════════════════════════════════════ -->
+<div id="pg-portal" class="screen show" style="align-items:center;justify-content:center;min-height:100vh;position:relative;overflow:hidden;padding:40px 20px;flex-direction:column">
+  <div class="blob" style="width:520px;height:520px;background:rgba(123,110,246,.14);top:-100px;left:-120px"></div>
+  <div class="blob" style="width:400px;height:400px;background:rgba(244,63,94,.1);top:0;right:-100px"></div>
+  <div class="blob" style="width:350px;height:350px;background:rgba(14,207,150,.08);bottom:-60px;left:38%"></div>
+
+  <div style="text-align:center;max-width:640px;margin-bottom:52px;position:relative;z-index:1">
+    <div class="pill" style="margin-bottom:20px"><span class="dot" style="background:var(--p1)"></span>Live in Hyderabad</div>
+    <h1 style="font-size:clamp(38px,6vw,68px);font-weight:800;line-height:1.04;letter-spacing:-.03em;margin-bottom:16px">
+      Smart Roadside &<br><span class="grad-sos">Women Safety</span>
+    </h1>
+    <p style="font-size:17px;color:var(--muted);line-height:1.65;max-width:480px;margin:0 auto 0">Your intelligent platform for roadside emergencies, personal safety, and verified provider dispatch — 24/7.</p>
+  </div>
+
+  <div class="hero-grid" style="position:relative;z-index:1">
+    <!-- USER -->
+    <div class="role-card role-card-u" onclick="goto('pg-login-user')">
+      <div class="role-icon" style="background:linear-gradient(135deg,var(--u1),var(--u2))">🚗</div>
+      <div class="role-title">User Portal</div>
+      <div class="role-desc">Request roadside help, activate SOS alerts &amp; track your safety in real time</div>
+      <button class="btn btn-u btn-full" style="pointer-events:none">Enter as User →</button>
+    </div>
+    <!-- PROVIDER -->
+    <div class="role-card role-card-p" onclick="goto('pg-login-provider')">
+      <div class="role-icon" style="background:linear-gradient(135deg,var(--p1),var(--p2))">🔧</div>
+      <div class="role-title">Provider Portal</div>
+      <div class="role-desc">Accept service requests, update job status &amp; manage your earnings dashboard</div>
+      <button class="btn btn-p btn-full" style="pointer-events:none">Enter as Provider →</button>
+    </div>
+    <!-- ADMIN -->
+    <div class="role-card role-card-a" onclick="goto('pg-login-admin')">
+      <div class="role-icon" style="background:linear-gradient(135deg,var(--a1),var(--a2))">⚙️</div>
+      <div class="role-title">Admin Panel</div>
+      <div class="role-desc">Full platform oversight — users, providers, SOS alerts, analytics &amp; dispatch</div>
+      <button class="btn btn-a btn-full" style="pointer-events:none">Enter as Admin →</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="flex gap6" style="margin-top:52px;position:relative;z-index:1;flex-wrap:wrap;justify-content:center">
+    <div style="text-align:center"><p style="font-family:var(--font-d);font-size:28px;font-weight:800" class="grad-user">50K+</p><p style="font-size:12px;color:var(--muted)">Users Protected</p></div>
+    <div style="text-align:center"><p style="font-family:var(--font-d);font-size:28px;font-weight:800" class="grad-prov">2 min</p><p style="font-size:12px;color:var(--muted)">Avg Response</p></div>
+    <div style="text-align:center"><p style="font-family:var(--font-d);font-size:28px;font-weight:800" class="grad-admin">1200+</p><p style="font-size:12px;color:var(--muted)">Verified Providers</p></div>
+    <div style="text-align:center"><p style="font-family:var(--font-d);font-size:28px;font-weight:800" class="grad-sos">99.8%</p><p style="font-size:12px;color:var(--muted)">Uptime</p></div>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:40px;position:relative;z-index:1">© 2025 SafeRoad · Built for safer roads & empowered women</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     USER LOGIN
+══════════════════════════════════════════ -->
+<div id="pg-login-user" class="screen">
+  <div class="login-wrap">
+    <div class="blob" style="width:500px;height:500px;background:rgba(123,110,246,.15);top:-100px;left:-100px"></div>
+    <div style="position:relative;z-index:1;width:100%;max-width:430px">
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:26px" onclick="goto('pg-portal')">← Back to Portal</button>
+      <div class="login-box" style="border:1px solid rgba(123,110,246,.2);box-shadow:0 0 60px rgba(123,110,246,.1)">
+        <div class="role-icon" style="background:linear-gradient(135deg,var(--u1),var(--u2));width:52px;height:52px;margin:0 0 20px">🚗</div>
+        <h2 style="font-size:25px;font-weight:800;margin-bottom:5px">User Login</h2>
+        <p class="text-muted text-sm mb4">Sign in to request assistance & manage your safety</p>
+        <div class="flex flex-col gap3">
+          <div class="field"><label class="label">Email Address</label><input class="input" id="u-email" type="email" placeholder="you@example.com" value="user@saferoad.in"/></div>
+          <div class="field"><label class="label">Password</label><input class="input" id="u-pass" type="password" placeholder="••••••••" value="password123"/></div>
+          <div class="flex items-center justify-between mt1">
+            <label class="flex items-center gap2" style="cursor:pointer;font-size:13px;color:var(--muted)"><input type="checkbox" style="accent-color:var(--u1)" checked> Remember me</label>
+            <a href="#" style="font-size:13px;color:var(--u2);text-decoration:none" onclick="toast('Password reset email sent! ✉️','info')">Forgot password?</a>
+          </div>
+          <button class="btn btn-u btn-lg btn-full" onclick="login('user')">Sign In to Dashboard</button>
+          <div class="divider">or continue with</div>
+          <button class="btn btn-ghost btn-full" onclick="login('user')"><span>🔵</span>Continue with Google</button>
+        </div>
+        <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted)">New here? <a href="#" style="color:var(--u2);text-decoration:none" onclick="openModal('modal-register')">Create free account</a></p>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <p style="font-size:11px;color:var(--muted);text-align:center">Demo credentials pre-filled — just click Sign In</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROVIDER LOGIN
+══════════════════════════════════════════ -->
+<div id="pg-login-provider" class="screen">
+  <div class="login-wrap">
+    <div class="blob" style="width:500px;height:500px;background:rgba(14,207,150,.12);top:-80px;right:-120px"></div>
+    <div style="position:relative;z-index:1;width:100%;max-width:430px">
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:26px" onclick="goto('pg-portal')">← Back to Portal</button>
+      <div class="login-box" style="border:1px solid rgba(14,207,150,.2);box-shadow:0 0 60px rgba(14,207,150,.08)">
+        <div class="role-icon" style="background:linear-gradient(135deg,var(--p1),var(--p2));width:52px;height:52px;margin:0 0 20px">🔧</div>
+        <h2 style="font-size:25px;font-weight:800;margin-bottom:5px">Provider Login</h2>
+        <p class="text-muted text-sm mb4">Access your job requests and earnings dashboard</p>
+        <div class="flex flex-col gap3">
+          <div class="field"><label class="label">Provider ID / Email</label><input class="input input-p" id="p-email" type="email" placeholder="provider@saferoad.in" value="rajesh@saferoad.in"/></div>
+          <div class="field"><label class="label">Password</label><input class="input input-p" id="p-pass" type="password" placeholder="••••••••" value="provider123"/></div>
+          <div class="field">
+            <label class="label">Service Zone</label>
+            <select class="select input-p" id="p-zone">
+              <option value="">Select your zone</option>
+              <option selected>Madhapur / Hitec City</option>
+              <option>Banjara Hills / Jubilee Hills</option>
+              <option>Secunderabad</option>
+              <option>Kukatpally / KPHB</option>
+              <option>LB Nagar / Dilsukhnagar</option>
+            </select>
+          </div>
+          <button class="btn btn-p btn-lg btn-full" onclick="login('provider')">Access Provider Dashboard</button>
+          <div class="divider">new provider?</div>
+          <button class="btn btn-ghost btn-full" onclick="openModal('modal-prov-apply')">Apply as Service Provider 📋</button>
+        </div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <p style="font-size:11px;color:var(--muted);text-align:center">Demo credentials pre-filled — just click Access Dashboard</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN LOGIN
+══════════════════════════════════════════ -->
+<div id="pg-login-admin" class="screen">
+  <div class="login-wrap">
+    <div class="blob" style="width:500px;height:500px;background:rgba(249,115,22,.11);bottom:-100px;right:-100px"></div>
+    <div style="position:relative;z-index:1;width:100%;max-width:430px">
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:26px" onclick="goto('pg-portal')">← Back to Portal</button>
+      <div class="login-box" style="border:1px solid rgba(249,115,22,.22);box-shadow:0 0 60px rgba(249,115,22,.09)">
+        <div class="role-icon" style="background:linear-gradient(135deg,var(--a1),var(--a2));width:52px;height:52px;margin:0 0 20px">⚙️</div>
+        <h2 style="font-size:25px;font-weight:800;margin-bottom:5px">Admin Access</h2>
+        <p class="text-muted text-sm mb4">Restricted — authorised personnel only</p>
+        <div class="flex flex-col gap3">
+          <div class="field"><label class="label">Admin Email</label><input class="input input-a" id="a-email" type="email" placeholder="admin@saferoad.in" value="admin@saferoad.in"/></div>
+          <div class="field"><label class="label">Password</label><input class="input input-a" id="a-pass" type="password" placeholder="••••••••" value="admin2025"/></div>
+          <div class="field"><label class="label">2FA Code <span style="color:var(--muted)">(optional)</span></label><input class="input input-a" type="text" placeholder="6-digit authenticator code" maxlength="6"/></div>
+          <div class="warn-box">⚠️ All admin sessions are logged. Unauthorised access is a criminal offence.</div>
+          <button class="btn btn-a btn-lg btn-full" onclick="login('admin')">Access Admin Panel</button>
+        </div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <p style="font-size:11px;color:var(--muted);text-align:center">Demo credentials pre-filled — just click Access Admin</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     USER DASHBOARD
+══════════════════════════════════════════ -->
+<div id="pg-user" class="screen">
+  <nav class="topbar">
+    <div class="logo">SafeRoad</div>
+    <div class="topbar-right">
+      <span class="text-muted text-sm">Hi, <strong style="color:#fff" id="u-greeting">Demo User</strong> 👋</span>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-profile-u')">👤 Profile</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <aside class="sidebar" id="sidebar-u">
+      <div class="sidebar-label">Menu</div>
+      <div class="nav-item active-u" onclick="uTab('home',this)"><span class="ni">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="uTab('request',this)"><span class="ni">🚗</span>Request Help</div>
+      <div class="nav-item" onclick="uTab('safety',this)"><span class="ni">🛡️</span>Women Safety</div>
+      <div class="nav-item" onclick="uTab('history',this)"><span class="ni">📋</span>My Requests</div>
+      <div class="nav-item" onclick="uTab('map',this)"><span class="ni">🗺️</span>Live Map</div>
+      <div class="sidebar-label">Account</div>
+      <div class="nav-item" onclick="openModal('modal-profile-u')"><span class="ni">👤</span>Profile</div>
+      <div class="nav-item" onclick="openModal('modal-notif')"><span class="ni">🔔</span>Notifications <span class="badge badge-sos" style="margin-left:auto;font-size:9px;padding:2px 6px">2</span></div>
+      <div class="nav-item" onclick="openModal('modal-settings')"><span class="ni">⚙️</span>Settings</div>
+      <div class="sidebar-bottom">
+        <div class="nav-item" onclick="logout()"><span class="ni">🚪</span>Logout</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-u">
+      <!-- HOME TAB -->
+      <div id="u-home">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">Good morning, <span id="u-name">Demo User</span> 👋</h1>
+            <p class="text-muted text-sm">📍 Hyderabad, Telangana · Safety dashboard active</p></div>
+          <button class="btn btn-sos" onclick="uTab('safety',null);setTimeout(()=>scrollTo(0,0),50)">🆘 Quick SOS</button>
+        </div>
+
+        <!-- SOS banner -->
+        <div id="sos-banner" style="background:linear-gradient(135deg,rgba(244,63,94,.12),rgba(251,113,133,.06));border:1px solid rgba(244,63,94,.25);border-radius:var(--r16);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div><h3 style="color:var(--s2);font-size:15px;margin-bottom:3px">🆘 Emergency SOS</h3><p class="text-muted text-sm">One tap alerts all your emergency contacts instantly</p></div>
+          <button class="btn btn-sos btn-sm" onclick="uTab('safety',null)">Activate SOS Alert</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid mb4">
+          <div class="stat"><div class="stat-icon" style="background:rgba(123,110,246,.12)">🚗</div><div class="stat-val grad-user" id="u-stat-total">0</div><div class="stat-sub">Total Requests</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">✅</div><div class="stat-val grad-prov" id="u-stat-done">0</div><div class="stat-sub">Completed</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(251,191,36,.1)">⏳</div><div class="stat-val" style="color:#fbbf24" id="u-stat-pend">0</div><div class="stat-sub">Pending</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(244,63,94,.1)">🛡️</div><div class="stat-val grad-sos" id="u-stat-contacts">2</div><div class="stat-sub">SOS Contacts</div></div>
+        </div>
+
+        <!-- Recent requests -->
+        <div class="section-head">Recent Requests</div>
+        <div id="u-recent-list" style="display:flex;flex-direction:column;gap:10px"></div>
+
+        <div style="margin-top:20px" class="card">
+          <div class="section-head">Quick Actions</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+            <button class="btn btn-ghost" onclick="uTab('request',null)">🚗 Request Help</button>
+            <button class="btn btn-ghost" onclick="uTab('safety',null)">🛡️ SOS Safety</button>
+            <button class="btn btn-ghost" onclick="uTab('map',null)">🗺️ Live Map</button>
+            <button class="btn btn-ghost" onclick="openModal('modal-profile-u')">👤 My Profile</button>
+            <button class="btn btn-ghost" onclick="openModal('modal-notif')">🔔 Notifications</button>
+            <button class="btn btn-ghost" onclick="uTab('history',null)">📋 Request History</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REQUEST TAB -->
+      <div id="u-request" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Request Assistance</h1>
+        <p class="text-muted text-sm mb4">Select the type of roadside help you need</p>
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:22px">
+          <div>
+            <div class="section-head">Choose Service</div>
+            <div class="svc-grid" id="svc-grid">
+              <button class="svc-card" onclick="selSvc(this,'Flat Tire','🚗')">
+                <div class="svc-icon" style="background:rgba(123,110,246,.13)">🚗</div>
+                <div class="svc-name">Flat Tire</div><div class="svc-desc">On-spot tire change or repair</div>
+              </button>
+              <button class="svc-card" onclick="selSvc(this,'Battery Jump','🔋')">
+                <div class="svc-icon" style="background:rgba(251,191,36,.12)">🔋</div>
+                <div class="svc-name">Battery Jump</div><div class="svc-desc">Jump-start your vehicle</div>
+              </button>
+              <button class="svc-card" onclick="selSvc(this,'Fuel Delivery','⛽')">
+                <div class="svc-icon" style="background:rgba(14,207,150,.1)">⛽</div>
+                <div class="svc-name">Fuel Delivery</div><div class="svc-desc">Emergency fuel drop-off</div>
+              </button>
+              <button class="svc-card" onclick="selSvc(this,'Towing','🏗️')">
+                <div class="svc-icon" style="background:rgba(244,63,94,.1)">🏗️</div>
+                <div class="svc-name">Towing</div><div class="svc-desc">Vehicle tow to workshop</div>
+              </button>
+              <button class="svc-card" onclick="selSvc(this,'Lockout','🔑')">
+                <div class="svc-icon" style="background:rgba(249,115,22,.1)">🔑</div>
+                <div class="svc-name">Lockout Help</div><div class="svc-desc">Keys locked inside vehicle</div>
+              </button>
+              <button class="svc-card" onclick="selSvc(this,'AC Repair','❄️')">
+                <div class="svc-icon" style="background:rgba(14,207,150,.1)">❄️</div>
+                <div class="svc-name">AC Repair</div><div class="svc-desc">Emergency AC assistance</div>
+              </button>
+            </div>
+            <div class="field mt3"><label class="label">Additional Notes</label><textarea class="textarea" id="req-notes" placeholder="Describe your situation in more detail…"></textarea></div>
+            <div class="field mt2"><label class="label">Your Phone Number</label><input class="input" id="req-phone" type="tel" placeholder="+91 XXXXX XXXXX" value="+91 90000 00000"/></div>
+            <button class="btn btn-u btn-lg btn-full mt3" id="req-submit" onclick="submitRequest()" disabled>
+              <span id="req-btn-label">Select a service to continue</span>
+            </button>
+          </div>
+          <!-- Side panel -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card card-sm">
+              <div class="section-head" style="font-size:15px;margin-bottom:10px">📍 Your Location</div>
+              <div id="u-loc-display" style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r8);padding:11px 14px;font-size:13px;color:var(--body);margin-bottom:10px">Hyderabad, Telangana</div>
+              <button class="btn btn-ghost btn-sm btn-full" onclick="refreshLocation()">🔄 Refresh Location</button>
+            </div>
+            <div class="card card-sm">
+              <div class="section-head" style="font-size:15px;margin-bottom:12px">⏱️ Estimated ETA</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="flex items-center justify-between text-sm"><span class="text-muted">Nearest provider</span><strong style="color:var(--p1)">~2 min</strong></div>
+                <div class="flex items-center justify-between text-sm"><span class="text-muted">On-site arrival</span><strong>8–12 min</strong></div>
+                <div class="flex items-center justify-between text-sm"><span class="text-muted">Active providers nearby</span><strong style="color:var(--u2)">4</strong></div>
+              </div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-head" style="font-size:15px;margin-bottom:12px">💳 Payment</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <label class="flex items-center gap2" style="cursor:pointer;font-size:13px"><input type="radio" name="pay" checked style="accent-color:var(--u1)"> Cash on Delivery</label>
+                <label class="flex items-center gap2" style="cursor:pointer;font-size:13px"><input type="radio" name="pay" style="accent-color:var(--u1)"> UPI / Online</label>
+                <label class="flex items-center gap2" style="cursor:pointer;font-size:13px"><input type="radio" name="pay" style="accent-color:var(--u1)"> SafeRoad Wallet</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAFETY TAB -->
+      <div id="u-safety" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">🛡️ Women Safety</h1>
+        <p class="text-muted text-sm mb4">One-tap emergency alert with live location sharing</p>
+        <div class="two-col">
+          <!-- SOS -->
+          <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 32px;border-color:rgba(244,63,94,.12)">
+            <div class="sos-wrap" style="margin-bottom:32px">
+              <div class="sos-ring"></div><div class="sos-ring"></div><div class="sos-ring"></div>
+              <div class="sos-btn" id="sos-btn" onclick="toggleSOS()">
+                <div class="sos-label" id="sos-label">SOS</div>
+                <div class="sos-sub" id="sos-sub">TAP TO ACTIVATE</div>
+              </div>
+            </div>
+            <p id="sos-status" class="text-muted text-sm mb3">Press the button to send an emergency alert to all contacts</p>
+            <div class="flex gap2" style="flex-wrap:wrap;justify-content:center">
+              <button class="btn btn-ghost btn-sm" onclick="toast('📞 Dialling Emergency 112…','warn');setTimeout(()=>toast('112 connected. Stay on line.','success'),2000)">📞 Call 112</button>
+              <button class="btn btn-ghost btn-sm" onclick="shareLocation()">📍 Share Location</button>
+              <button class="btn btn-ghost btn-sm" onclick="openModal('modal-fake-call')">📱 Fake Call</button>
+            </div>
+          </div>
+          <!-- Contacts -->
+          <div class="card">
+            <div class="flex items-center justify-between mb3">
+              <div class="section-head" style="margin-bottom:0">Emergency Contacts</div>
+              <button class="btn btn-sos btn-sm" onclick="openModal('modal-add-contact')">+ Add</button>
+            </div>
+            <div id="contacts-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+        <!-- Safety tips -->
+        <div class="card mt3">
+          <div class="section-head">Safety Features</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+            <div class="danger-box" style="border-radius:var(--r12)"><strong>🚨 SOS Alert</strong><br><span style="font-size:12px">Instantly notifies all contacts with your live GPS location</span></div>
+            <div class="info-box" style="border-radius:var(--r12)"><strong>📍 Live Tracking</strong><br><span style="font-size:12px">Contacts can track your real-time location until SOS is cancelled</span></div>
+            <div class="success-box" style="border-radius:var(--r12)"><strong>📱 Fake Call</strong><br><span style="font-size:12px">Simulate an incoming call to exit uncomfortable situations safely</span></div>
+            <div class="warn-box" style="border-radius:var(--r12)"><strong>🗣️ Voice SOS</strong><br><span style="font-size:12px">Say "Help me SafeRoad" to auto-trigger SOS alert hands-free</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="u-history" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">My Requests</h1><p class="text-muted text-sm">All your roadside service requests</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 Export CSV</button>
+        </div>
+        <div class="filter-bar" id="hist-filter-bar">
+          <button class="filter-btn active-u" onclick="filterHistory('all',this)">All</button>
+          <button class="filter-btn" onclick="filterHistory('pending',this)">Pending</button>
+          <button class="filter-btn" onclick="filterHistory('accepted',this)">Active</button>
+          <button class="filter-btn" onclick="filterHistory('completed',this)">Completed</button>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>#</th><th>Service</th><th>Location</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="history-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- MAP TAB -->
+      <div id="u-map" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Live Map</h1>
+        <p class="text-muted text-sm mb4">Track your location and nearby providers</p>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="background:linear-gradient(135deg,rgba(123,110,246,.1),rgba(14,207,150,.07));height:380px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;border-radius:var(--r20)">
+            <div style="font-size:64px">🗺️</div>
+            <div style="font-size:16px;font-weight:700">Hyderabad, Telangana</div>
+            <p class="text-muted text-sm">4 providers active within 3 km</p>
+            <div class="flex gap2">
+              <button class="btn btn-u btn-sm" onclick="toast('Opening Google Maps…','info');setTimeout(()=>window.open('https://maps.google.com/?q=17.4126,78.4482','_blank'),800)">📍 Open Google Maps</button>
+              <button class="btn btn-ghost btn-sm" onclick="refreshLocation()">🔄 Refresh</button>
+            </div>
+          </div>
+        </div>
+        <div class="three-col mt3">
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">📍</div><div class="stat-val" style="color:var(--p1)">4</div><div class="stat-sub">Nearby Providers</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(123,110,246,.1)">🚗</div><div class="stat-val" style="color:var(--u2)">0.8 km</div><div class="stat-sub">Nearest Provider</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(251,191,36,.1)">⏱️</div><div class="stat-val" style="color:#fbbf24">~2 min</div><div class="stat-sub">Dispatch ETA</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROVIDER DASHBOARD
+══════════════════════════════════════════ -->
+<div id="pg-provider" class="screen">
+  <nav class="topbar">
+    <div class="logo" style="background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">SafeRoad</div>
+    <div class="topbar-right">
+      <div class="pill"><span class="dot" style="background:var(--p1)"></span>Online</div>
+      <span class="text-muted text-sm"><strong style="color:#fff">Rajesh Kumar</strong></span>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-prov-status')">Status ▾</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <aside class="sidebar" id="sidebar-p">
+      <div class="sidebar-label">Menu</div>
+      <div class="nav-item active-p" onclick="pTab('overview',this)"><span class="ni">🏠</span>Overview</div>
+      <div class="nav-item" onclick="pTab('jobs',this)"><span class="ni">📋</span>Job Requests <span id="pending-badge" class="badge badge-pending" style="margin-left:auto;font-size:9px;padding:2px 6px">3</span></div>
+      <div class="nav-item" onclick="pTab('map',this)"><span class="ni">🗺️</span>Map View</div>
+      <div class="nav-item" onclick="pTab('earnings',this)"><span class="ni">💰</span>Earnings</div>
+      <div class="nav-item" onclick="pTab('history',this)"><span class="ni">📊</span>Job History</div>
+      <div class="sidebar-label">Account</div>
+      <div class="nav-item" onclick="openModal('modal-prov-profile')"><span class="ni">👤</span>My Profile</div>
+      <div class="nav-item" onclick="openModal('modal-prov-status')"><span class="ni">🟢</span>Online Status</div>
+      <div class="sidebar-bottom">
+        <div class="nav-item" onclick="logout()"><span class="ni">🚪</span>Logout</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-p">
+      <!-- OVERVIEW TAB -->
+      <div id="p-overview">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">Provider Dashboard</h1><p class="text-muted text-sm">Rajesh Kumar · Madhapur Zone · ⭐ 4.9</p></div>
+          <div class="flex gap2">
+            <button class="btn btn-ghost btn-sm" onclick="refreshJobs()">🔄 Refresh</button>
+            <button class="btn btn-p btn-sm" onclick="pTab('jobs',null)">View Requests →</button>
+          </div>
+        </div>
+
+        <!-- Incoming alert -->
+        <div id="incoming-alert" style="background:linear-gradient(135deg,rgba(14,207,150,.12),rgba(94,234,212,.06));border:1px solid rgba(14,207,150,.28);border-radius:var(--r16);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="flex items-center gap2 mb1"><span style="width:9px;height:9px;background:var(--p1);border-radius:50%;animation:blink 1s infinite;display:inline-block"></span><strong style="color:var(--p1);font-size:15px">New Request!</strong></div>
+            <p class="text-body text-sm">Flat Tire · Kavitha R. · Banjara Hills · 0.8 km</p>
+          </div>
+          <div class="flex gap2">
+            <button class="btn btn-p btn-sm" onclick="quickAccept()">✅ Accept Now</button>
+            <button class="btn btn-danger btn-sm" onclick="dismissAlert()">✗ Skip</button>
+          </div>
+        </div>
+
+        <div class="stats-grid mb4">
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">📋</div><div class="stat-val grad-prov" id="p-total">12</div><div class="stat-sub">Today's Jobs</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(251,191,36,.1)">⏳</div><div class="stat-val" style="color:#fbbf24" id="p-pending">3</div><div class="stat-sub">Pending</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(123,110,246,.1)">✅</div><div class="stat-val grad-user" id="p-done">9</div><div class="stat-sub">Completed</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">💰</div><div class="stat-val grad-prov" id="p-earn">₹2,340</div><div class="stat-sub">Today's Earnings</div></div>
+        </div>
+
+        <div class="card mb3">
+          <div class="section-head">Weekly Performance</div>
+          <div class="chart" id="prov-chart"></div>
+          <div class="flex gap3 mt2"><div class="flex items-center gap2 text-xs"><div style="width:9px;height:9px;border-radius:3px;background:var(--p1)"></div>Jobs Completed</div></div>
+        </div>
+        <div class="card">
+          <div class="section-head">Latest Jobs</div>
+          <div id="p-latest-jobs" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- JOBS TAB -->
+      <div id="p-jobs" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">Job Requests</h1><p class="text-muted text-sm">Manage incoming service requests</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="refreshJobs()"><span id="refresh-spin">🔄</span> Refresh</button>
+        </div>
+        <div class="filter-bar" id="jobs-filter">
+          <button class="filter-btn active-p" onclick="filterJobs('all',this)">All</button>
+          <button class="filter-btn" onclick="filterJobs('pending',this)">Pending</button>
+          <button class="filter-btn" onclick="filterJobs('accepted',this)">Active</button>
+          <button class="filter-btn" onclick="filterJobs('completed',this)">Completed</button>
+          <button class="filter-btn" onclick="filterJobs('rejected',this)">Declined</button>
+        </div>
+        <div id="jobs-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <!-- MAP TAB -->
+      <div id="p-map" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Map View</h1>
+        <p class="text-muted text-sm mb4">Request locations in your service zone</p>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="background:linear-gradient(135deg,rgba(14,207,150,.1),rgba(123,110,246,.08));height:360px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;border-radius:var(--r20)">
+            <div style="font-size:60px">🗺️</div>
+            <div style="font-size:16px;font-weight:700">Madhapur Zone — 4 Requests</div>
+            <p class="text-muted text-sm">Active requests plotted on live map</p>
+            <button class="btn btn-p btn-sm" onclick="toast('Opening Google Maps…','info');setTimeout(()=>window.open('https://maps.google.com/?q=17.4483,78.3915','_blank'),800)">📍 Open Full Map</button>
+          </div>
+        </div>
+        <div class="three-col mt3">
+          <div class="stat"><div class="stat-val" style="color:var(--p1)">4</div><div class="stat-sub">Open Requests</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--u2)">0.8 km</div><div class="stat-sub">Nearest Request</div></div>
+          <div class="stat"><div class="stat-val" style="color:#fbbf24">~2 min</div><div class="stat-sub">Dispatch ETA</div></div>
+        </div>
+      </div>
+
+      <!-- EARNINGS TAB -->
+      <div id="p-earnings" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Earnings</h1>
+        <p class="text-muted text-sm mb4">Your income breakdown and payout history</p>
+        <div class="stats-grid mb4">
+          <div class="stat"><div class="stat-val grad-prov">₹2,340</div><div class="stat-sub">Today</div></div>
+          <div class="stat"><div class="stat-val grad-user">₹14,820</div><div class="stat-sub">This Week</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--a2)">₹58,400</div><div class="stat-sub">This Month</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--u2)">4.9 ⭐</div><div class="stat-sub">Avg Rating</div></div>
+        </div>
+        <div class="card mb3">
+          <div class="section-head">Recent Payouts</div>
+          <div class="tbl-wrap" style="border:none">
+            <table><thead><tr><th>Date</th><th>Service</th><th>Customer</th><th>Rating</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Today 10:24 AM</td><td>Flat Tire</td><td>Priya S.</td><td>⭐⭐⭐⭐⭐</td><td style="color:var(--p1);font-weight:700">+₹280</td></tr>
+              <tr><td>Today 9:02 AM</td><td>Battery Jump</td><td>Anita R.</td><td>⭐⭐⭐⭐⭐</td><td style="color:var(--p1);font-weight:700">+₹350</td></tr>
+              <tr><td>Yesterday</td><td>Fuel Delivery</td><td>Meera K.</td><td>⭐⭐⭐⭐</td><td style="color:var(--p1);font-weight:700">+₹200</td></tr>
+              <tr><td>Yesterday</td><td>Towing</td><td>Sunita P.</td><td>⭐⭐⭐⭐⭐</td><td style="color:var(--p1);font-weight:700">+₹800</td></tr>
+              <tr><td>28 Mar</td><td>Lockout Help</td><td>Divya T.</td><td>⭐⭐⭐⭐⭐</td><td style="color:var(--p1);font-weight:700">+₹320</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <button class="btn btn-p btn-sm" onclick="toast('Withdrawal request submitted! ₹14,820 → Bank account in 24h','success')">💳 Withdraw Earnings →</button>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="p-history" style="display:none">
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Job History</h1>
+        <p class="text-muted text-sm mb4">All your completed and past service jobs</p>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>#</th><th>Customer</th><th>Service</th><th>Location</th><th>Status</th><th>Earned</th></tr></thead>
+          <tbody id="p-history-tbody"></tbody></table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN DASHBOARD
+══════════════════════════════════════════ -->
+<div id="pg-admin" class="screen">
+  <nav class="topbar">
+    <div class="logo" style="background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">SafeRoad Admin</div>
+    <div class="topbar-right">
+      <div class="pill" style="border-color:rgba(249,115,22,.3)"><span class="dot" style="background:var(--a1)"></span>Admin</div>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-admin-notif')">🔔 <span class="badge badge-sos" style="font-size:9px;padding:2px 5px">5</span></button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Control Panel</div>
+      <div class="nav-item active-a" onclick="aTab('overview',this)"><span class="ni">📊</span>Overview</div>
+      <div class="nav-item" onclick="aTab('requests',this)"><span class="ni">🚗</span>All Requests</div>
+      <div class="nav-item" onclick="aTab('users',this)"><span class="ni">👥</span>Users</div>
+      <div class="nav-item" onclick="aTab('providers',this)"><span class="ni">🔧</span>Providers</div>
+      <div class="nav-item" onclick="aTab('sos',this)"><span class="ni">🆘</span>SOS Alerts <span class="badge badge-sos" style="margin-left:auto;font-size:9px;padding:2px 5px">1</span></div>
+      <div class="nav-item" onclick="aTab('analytics',this)"><span class="ni">📈</span>Analytics</div>
+      <div class="sidebar-label">System</div>
+      <div class="nav-item" onclick="openModal('modal-admin-settings')"><span class="ni">⚙️</span>Settings</div>
+      <div class="nav-item" onclick="openModal('modal-admin-logs')"><span class="ni">📝</span>Audit Logs</div>
+      <div class="sidebar-bottom">
+        <div class="nav-item" onclick="logout()"><span class="ni">🚪</span>Logout</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-a">
+      <!-- OVERVIEW TAB -->
+      <div id="a-overview">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">System Overview</h1><p class="text-muted text-sm">Platform metrics · Real-time</p></div>
+          <div class="flex gap2">
+            <button class="btn btn-ghost btn-sm" onclick="adminRefresh()">🔄 Refresh All</button>
+            <button class="btn btn-a btn-sm" onclick="openModal('modal-broadcast')">📢 Broadcast</button>
+          </div>
+        </div>
+
+        <!-- SOS active banner -->
+        <div class="danger-box mb4 flex items-center justify-between" style="flex-wrap:wrap;gap:10px;border-radius:var(--r16)">
+          <div><strong>🆘 1 Active SOS — Meera P., Gachibowli</strong><br><span style="font-size:12px">5 minutes ago · Contacts notified · Emergency services alerted</span></div>
+          <div class="flex gap2">
+            <button class="btn btn-sos btn-sm" onclick="dispatchEmergency()">Dispatch Team</button>
+            <button class="btn btn-ghost btn-sm" onclick="resolveSOS()">Resolve</button>
+          </div>
+        </div>
+
+        <div class="stats-grid mb4">
+          <div class="stat"><div class="stat-icon" style="background:rgba(123,110,246,.12)">👥</div><div class="stat-val grad-user">1,284</div><div class="stat-sub">Total Users</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">🔧</div><div class="stat-val grad-prov">148</div><div class="stat-sub">Providers</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(251,191,36,.1)">📋</div><div class="stat-val" style="color:#fbbf24">31</div><div class="stat-sub">Requests Today</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(244,63,94,.1)">🆘</div><div class="stat-val grad-sos">7</div><div class="stat-sub">SOS Today</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(14,207,150,.1)">⏱️</div><div class="stat-val grad-prov">2.1m</div><div class="stat-sub">Avg Response</div></div>
+          <div class="stat"><div class="stat-icon" style="background:rgba(249,115,22,.1)">💰</div><div class="stat-val grad-admin">₹48K</div><div class="stat-sub">Today GMV</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px">
+          <div class="card">
+            <div class="section-head">Weekly Requests vs SOS</div>
+            <div class="chart" id="admin-chart"></div>
+            <div class="flex gap3 mt2">
+              <div class="flex items-center gap2 text-xs"><div style="width:9px;height:9px;border-radius:3px;background:var(--u1)"></div>Requests</div>
+              <div class="flex items-center gap2 text-xs"><div style="width:9px;height:9px;border-radius:3px;background:var(--s1)"></div>SOS</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-head">Request Types</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div><div class="flex items-center justify-between text-xs mb1"><span>Flat Tire</span><strong style="color:var(--u1)">38%</strong></div><div class="progress"><div class="progress-fill" style="width:38%;background:var(--u1)"></div></div></div>
+              <div><div class="flex items-center justify-between text-xs mb1"><span>Battery Jump</span><strong style="color:var(--u2)">25%</strong></div><div class="progress"><div class="progress-fill" style="width:25%;background:var(--u2)"></div></div></div>
+              <div><div class="flex items-center justify-between text-xs mb1"><span>Fuel Delivery</span><strong style="color:var(--p1)">20%</strong></div><div class="progress"><div class="progress-fill" style="width:20%;background:var(--p1)"></div></div></div>
+              <div><div class="flex items-center justify-between text-xs mb1"><span>Towing</span><strong style="color:var(--s1)">17%</strong></div><div class="progress"><div class="progress-fill" style="width:17%;background:var(--s1)"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">Live Activity Feed</div>
+          <div class="tbl-wrap" style="border:none">
+            <table><thead><tr><th>User</th><th>Type</th><th>Location</th><th>Provider</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="a-live-feed"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALL REQUESTS TAB -->
+      <div id="a-requests" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">All Requests</h1><p class="text-muted text-sm">Platform-wide service requests</p></div>
+          <div class="flex gap2">
+            <input class="input text-sm" placeholder="Search by name, type…" style="width:200px" oninput="searchRequests(this.value)"/>
+            <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 Export</button>
+            <button class="btn btn-a btn-sm" onclick="openModal('modal-add-request')">+ Add Request</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active-a" onclick="filterAdminReqs('all',this)">All</button>
+          <button class="filter-btn" onclick="filterAdminReqs('pending',this)">Pending</button>
+          <button class="filter-btn" onclick="filterAdminReqs('accepted',this)">Active</button>
+          <button class="filter-btn" onclick="filterAdminReqs('completed',this)">Completed</button>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>User</th><th>Service</th><th>Location</th><th>Provider</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="a-req-tbody"></tbody></table></div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="a-users" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">User Management</h1><p class="text-muted text-sm">All registered users</p></div>
+          <button class="btn btn-a btn-sm" onclick="openModal('modal-add-user')">+ Add User</button>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Requests</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="a-users-tbody"></tbody></table></div>
+      </div>
+
+      <!-- PROVIDERS TAB -->
+      <div id="a-providers" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">Provider Management</h1><p class="text-muted text-sm">Verified service providers</p></div>
+          <button class="btn btn-p btn-sm" onclick="openModal('modal-add-provider')">+ Onboard Provider</button>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Zone</th><th>Services</th><th>Rating</th><th>Jobs</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="a-prov-tbody"></tbody></table></div>
+      </div>
+
+      <!-- SOS TAB -->
+      <div id="a-sos" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">🆘 SOS Alerts</h1><p class="text-muted text-sm">Active and historical emergency events</p></div>
+          <button class="btn btn-sos btn-sm" onclick="openModal('modal-sos-protocol')">Emergency Protocol</button>
+        </div>
+        <div class="danger-box mb4" style="border-radius:var(--r16)">
+          <strong>🔴 1 Active SOS</strong> — Meera P. · Gachibowli · 5 minutes ago
+          <div class="flex gap2 mt2">
+            <button class="btn btn-sos btn-sm" onclick="dispatchEmergency()">🚨 Dispatch Emergency Team</button>
+            <button class="btn btn-ghost btn-sm" onclick="toast('📞 Calling Meera P…','warn')">📞 Call User</button>
+            <button class="btn btn-ghost btn-sm" onclick="resolveSOS()">✅ Resolve</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Location</th><th>Time</th><th>Contacts</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="a-sos-tbody"></tbody></table></div>
+      </div>
+
+      <!-- ANALYTICS TAB -->
+      <div id="a-analytics" style="display:none">
+        <div class="flex items-center justify-between mb4" style="flex-wrap:wrap;gap:12px">
+          <div><h1 style="font-size:26px;font-weight:800;margin-bottom:3px">Analytics</h1><p class="text-muted text-sm">Platform growth and performance metrics</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 Export Report</button>
+        </div>
+        <div class="stats-grid mb4">
+          <div class="stat"><div class="stat-val grad-user">+18%</div><div class="stat-sub">User Growth MoM</div></div>
+          <div class="stat"><div class="stat-val grad-prov">96.2%</div><div class="stat-sub">Fulfillment Rate</div></div>
+          <div class="stat"><div class="stat-val grad-admin">₹58.4K</div><div class="stat-sub">Monthly GMV</div></div>
+          <div class="stat"><div class="stat-val" style="color:#fbbf24">4.87⭐</div><div class="stat-sub">Avg Rating</div></div>
+        </div>
+        <div class="card">
+          <div class="section-head">Monthly Growth — Users vs Providers</div>
+          <div class="chart" id="analytics-chart"></div>
+          <div class="flex gap3 mt2">
+            <div class="flex items-center gap2 text-xs"><div style="width:9px;height:9px;border-radius:3px;background:var(--u1)"></div>Users (00s)</div>
+            <div class="flex items-center gap2 text-xs"><div style="width:9px;height:9px;border-radius:3px;background:var(--p1)"></div>Providers</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+<!-- Add Contact -->
+<div class="overlay" id="modal-add-contact" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Add Emergency Contact</div>
+    <div class="modal-sub">Will be notified instantly during SOS alerts</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Full Name</label><input class="input" id="nc-name" placeholder="Mom, Sister, Friend…"/></div>
+      <div class="field"><label class="label">Phone Number</label><input class="input" id="nc-phone" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="field"><label class="label">Relation</label><input class="input" id="nc-rel" placeholder="Mother, Sister, Colleague…"/></div>
+      <div class="flex gap2 mt1">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add-contact')">Cancel</button>
+        <button class="btn btn-sos" style="flex:2" onclick="addContact()">Add Contact</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="overlay" id="modal-register" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Create Account</div>
+    <div class="modal-sub">Join 50,000+ users on SafeRoad</div>
+    <div class="flex flex-col gap3">
+      <div class="two-col" style="gap:12px">
+        <div class="field"><label class="label">First Name</label><input class="input" placeholder="Priya"/></div>
+        <div class="field"><label class="label">Last Name</label><input class="input" placeholder="Sharma"/></div>
+      </div>
+      <div class="field"><label class="label">Email</label><input class="input" type="email" placeholder="you@example.com"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="field"><label class="label">Password</label><input class="input" type="password" placeholder="Min 8 characters"/></div>
+      <div class="field"><label class="label">City</label><select class="select"><option>Hyderabad</option><option>Bangalore</option><option>Chennai</option><option>Mumbai</option></select></div>
+      <button class="btn btn-u btn-full" onclick="toast('Account created! Welcome to SafeRoad 🎉','success');closeModal('modal-register');login('user')">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Provider Apply -->
+<div class="overlay" id="modal-prov-apply" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Apply as Service Provider</div>
+    <div class="modal-sub">Join our verified provider network</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Full Name</label><input class="input input-p" placeholder="Your name"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input input-p" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="field"><label class="label">Services Offered</label>
+        <div class="flex gap2" style="flex-wrap:wrap;margin-top:4px">
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--p1)" checked> Flat Tire</label>
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--p1)" checked> Battery Jump</label>
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--p1)"> Fuel Delivery</label>
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--p1)"> Towing</label>
+        </div>
+      </div>
+      <div class="field"><label class="label">Service Zone</label><select class="select input-p"><option>Select zone</option><option>Madhapur</option><option>Banjara Hills</option><option>Secunderabad</option></select></div>
+      <div class="field"><label class="label">Vehicle / Equipment</label><input class="input input-p" placeholder="Bike, Van, Tow truck…"/></div>
+      <button class="btn btn-p btn-full" onclick="toast('Application submitted! We\'ll review within 24 hours ✅','success');closeModal('modal-prov-apply')">Submit Application →</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Profile -->
+<div class="overlay" id="modal-profile-u" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">My Profile</div>
+    <div class="modal-sub">Update your personal information</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Full Name</label><input class="input" value="Demo User"/></div>
+      <div class="field"><label class="label">Email</label><input class="input" type="email" value="user@saferoad.in"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input" type="tel" value="+91 90000 00000"/></div>
+      <div class="field"><label class="label">City</label><input class="input" value="Hyderabad, Telangana"/></div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-profile-u')">Cancel</button>
+        <button class="btn btn-u" style="flex:2" onclick="toast('Profile updated successfully ✅','success');closeModal('modal-profile-u')">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Provider Profile -->
+<div class="overlay" id="modal-prov-profile" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Provider Profile</div>
+    <div class="modal-sub">Manage your provider information</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Full Name</label><input class="input input-p" value="Rajesh Kumar"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input input-p" value="+91 98765 43210"/></div>
+      <div class="field"><label class="label">Zone</label><select class="select input-p"><option selected>Madhapur / Hitec City</option><option>Banjara Hills</option></select></div>
+      <div class="field"><label class="label">Vehicle</label><input class="input input-p" value="Hero Splendor + Toolkit Van"/></div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-prov-profile')">Cancel</button>
+        <button class="btn btn-p" style="flex:2" onclick="toast('Profile updated ✅','success');closeModal('modal-prov-profile')">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Provider Status -->
+<div class="overlay" id="modal-prov-status" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Online Status</div>
+    <div class="modal-sub">Control your availability for jobs</div>
+    <div class="flex flex-col gap3">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="success-box flex items-center justify-between" style="border-radius:var(--r12)"><span><strong>🟢 Online</strong> — Accepting requests</span><button class="btn btn-success btn-sm" onclick="toast('Status: Online ✅','success')">Set</button></div>
+        <div style="background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:var(--r12);padding:14px 16px;font-size:13px;color:#fbbf24;display:flex;align-items:center;justify-content:space-between"><span><strong>🟡 Busy</strong> — On active job</span><button class="btn btn-sm btn-ghost" onclick="toast('Status: Busy 🟡','warn')">Set</button></div>
+        <div class="danger-box flex items-center justify-between" style="border-radius:var(--r12)"><span><strong>🔴 Offline</strong> — Not accepting</span><button class="btn btn-danger btn-sm" onclick="toast('Status: Offline 🔴','error')">Set</button></div>
+      </div>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-prov-status')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications (User) -->
+<div class="overlay" id="modal-notif" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Notifications</div>
+    <div class="modal-sub">Recent activity and alerts</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="success-box" style="border-radius:var(--r12)">✅ Your Flat Tire request was completed by Rajesh K. · 2h ago</div>
+      <div class="warn-box" style="border-radius:var(--r12)">⏳ Battery Jump request accepted — Provider on the way! · 4h ago</div>
+      <div class="info-box" style="border-radius:var(--r12)">ℹ️ Welcome to SafeRoad! Your account is now active. · Today</div>
+      <div class="danger-box" style="border-radius:var(--r12)">🆘 SOS Alert sent — 2 contacts notified. · Yesterday</div>
+    </div>
+    <button class="btn btn-ghost btn-full mt3" onclick="toast('All notifications cleared','info');closeModal('modal-notif')">Clear All</button>
+  </div>
+</div>
+
+<!-- Admin Notifications -->
+<div class="overlay" id="modal-admin-notif" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Admin Notifications</div>
+    <div class="modal-sub">System alerts and events</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="danger-box" style="border-radius:var(--r12)">🆘 Active SOS — Meera P., Gachibowli · 5 min ago</div>
+      <div class="warn-box" style="border-radius:var(--r12)">⚠️ Provider Anil Verma pending approval · 2h ago</div>
+      <div class="success-box" style="border-radius:var(--r12)">✅ 31 requests completed today · Goal: 25 ✓</div>
+      <div class="info-box" style="border-radius:var(--r12)">ℹ️ Server backup completed · 3 AM</div>
+      <div class="success-box" style="border-radius:var(--r12)">✅ New provider Pradeep K. verified · 8h ago</div>
+    </div>
+    <button class="btn btn-ghost btn-full mt3" onclick="toast('All notifications cleared','info');closeModal('modal-admin-notif')">Clear All</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="modal-settings" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Settings</div>
+    <div class="modal-sub">Customize your SafeRoad experience</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="flex items-center justify-between"><span class="text-sm">Push Notifications</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle on"></div></div></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Location Sharing</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle on"></div></div></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Voice SOS Trigger</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle"></div></div></div>
+      <div class="flex items-center justify-between"><span class="text-sm">SOS Auto-dial 112</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle on"></div></div></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Email Alerts</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle on"></div></div></div>
+    </div>
+    <button class="btn btn-u btn-full mt3" onclick="toast('Settings saved ✅','success');closeModal('modal-settings')">Save Settings</button>
+  </div>
+</div>
+
+<!-- Admin Settings -->
+<div class="overlay" id="modal-admin-settings" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">System Settings</div>
+    <div class="modal-sub">Platform-wide configuration</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Platform Name</label><input class="input input-a" value="SafeRoad"/></div>
+      <div class="field"><label class="label">Support Email</label><input class="input input-a" value="support@saferoad.in"/></div>
+      <div class="field"><label class="label">Emergency Number</label><input class="input input-a" value="112"/></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Maintenance Mode</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle"></div></div></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Auto SOS Dispatch</span><div class="toggle-wrap" onclick="this.querySelector('.toggle').classList.toggle('on')"><div class="toggle on"></div></div></div>
+      <button class="btn btn-a btn-full" onclick="toast('System settings saved ✅','success');closeModal('modal-admin-settings')">Save System Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Broadcast -->
+<div class="overlay" id="modal-broadcast" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">📢 Broadcast Message</div>
+    <div class="modal-sub">Send a message to all users or providers</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Recipient Group</label><select class="select input-a"><option>All Users</option><option>All Providers</option><option>All (Users + Providers)</option></select></div>
+      <div class="field"><label class="label">Message</label><textarea class="textarea" rows="4" placeholder="Type your broadcast message…"></textarea></div>
+      <div class="field"><label class="label">Channel</label>
+        <div class="flex gap3" style="margin-top:4px">
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--a1)" checked> Push Notification</label>
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--a1)"> SMS</label>
+          <label class="flex items-center gap2 text-sm" style="cursor:pointer"><input type="checkbox" style="accent-color:var(--a1)"> Email</label>
+        </div>
+      </div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-broadcast')">Cancel</button>
+        <button class="btn btn-a" style="flex:2" onclick="toast('📢 Broadcast sent to 1,284 users!','success');closeModal('modal-broadcast')">Send Broadcast</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add User (Admin) -->
+<div class="overlay" id="modal-add-user" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Add User</div>
+    <div class="flex flex-col gap3">
+      <div class="two-col" style="gap:12px"><div class="field"><label class="label">First Name</label><input class="input input-a" id="au-fn" placeholder="Priya"/></div><div class="field"><label class="label">Last Name</label><input class="input input-a" id="au-ln" placeholder="Sharma"/></div></div>
+      <div class="field"><label class="label">Email</label><input class="input input-a" id="au-email" placeholder="user@example.com"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input input-a" id="au-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add-user')">Cancel</button>
+        <button class="btn btn-a" style="flex:2" onclick="adminAddUser()">Create User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Provider (Admin) -->
+<div class="overlay" id="modal-add-provider" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Onboard Provider</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">Name</label><input class="input input-a" id="ap-name" placeholder="Provider name"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input input-a" id="ap-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="field"><label class="label">Zone</label><select class="select input-a" id="ap-zone"><option>Madhapur</option><option>Banjara Hills</option><option>Secunderabad</option><option>Kukatpally</option></select></div>
+      <div class="field"><label class="label">Services</label><input class="input input-a" placeholder="Flat Tire, Battery Jump, Towing…"/></div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add-provider')">Cancel</button>
+        <button class="btn btn-a" style="flex:2" onclick="adminAddProvider()">Onboard Provider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fake Call -->
+<div class="overlay" id="modal-fake-call" onclick="overlayClose(event,this)">
+  <div class="modal" style="text-align:center">
+    <div class="modal-title">📱 Fake Call</div>
+    <div class="modal-sub">Simulate an incoming call to exit safely</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div class="field"><label class="label">Caller Name</label><input class="input" value="Mom" id="fc-name"/></div>
+      <div class="field"><label class="label">Delay</label><select class="select"><option>Immediately</option><option>5 seconds</option><option>10 seconds</option><option>30 seconds</option></select></div>
+    </div>
+    <div class="flex gap2">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-fake-call')">Cancel</button>
+      <button class="btn btn-sos" style="flex:2" onclick="startFakeCall()">Start Fake Call 📞</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOS Protocol -->
+<div class="overlay" id="modal-sos-protocol" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Emergency Protocol</div>
+    <div class="modal-sub">Standard response procedures for SOS events</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div class="danger-box" style="border-radius:var(--r12)"><strong>Step 1:</strong> Dispatch nearest police/security to user location</div>
+      <div class="warn-box" style="border-radius:var(--r12)"><strong>Step 2:</strong> Call user's emergency contacts</div>
+      <div class="info-box" style="border-radius:var(--r12)"><strong>Step 3:</strong> Connect user to admin helpline (1800-SAFEROAD)</div>
+      <div class="success-box" style="border-radius:var(--r12)"><strong>Step 4:</strong> Coordinate with police via 112 if needed</div>
+    </div>
+    <button class="btn btn-a btn-full" onclick="toast('Protocol activated for all admins','info');closeModal('modal-sos-protocol')">Acknowledge Protocol</button>
+  </div>
+</div>
+
+<!-- Audit Logs -->
+<div class="overlay" id="modal-admin-logs" onclick="overlayClose(event,this)">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-title">Audit Logs</div>
+    <div class="modal-sub">Recent admin actions and system events</div>
+    <div id="audit-log-list" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto"></div>
+    <button class="btn btn-ghost btn-full mt3" onclick="closeModal('modal-admin-logs')">Close</button>
+  </div>
+</div>
+
+<!-- Add Request Modal -->
+<div class="overlay" id="modal-add-request" onclick="overlayClose(event,this)">
+  <div class="modal">
+    <div class="modal-title">Add Manual Request</div>
+    <div class="flex flex-col gap3">
+      <div class="field"><label class="label">User Name</label><input class="input input-a" id="ar-name" placeholder="Customer name"/></div>
+      <div class="field"><label class="label">Service Type</label><select class="select input-a" id="ar-type"><option>Flat Tire</option><option>Battery Jump</option><option>Fuel Delivery</option><option>Towing</option><option>Lockout Help</option></select></div>
+      <div class="field"><label class="label">Location</label><input class="input input-a" id="ar-loc" placeholder="Banjara Hills, Hyderabad"/></div>
+      <div class="field"><label class="label">Phone</label><input class="input input-a" id="ar-ph" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add-request')">Cancel</button>
+        <button class="btn btn-a" style="flex:2" onclick="adminAddRequest()">Create Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT — FULL STATE ENGINE
+══════════════════════════════════════════ -->
+<script>
+/* ── STATE ── */
+const DB = {
+  users:[
+    {id:1,name:'Priya Sharma',email:'priya@ex.com',phone:'+91 98765 43210',city:'Banjara Hills',requests:12,joined:'Jan 2025',active:true},
+    {id:2,name:'Anita Rao',email:'anita@ex.com',phone:'+91 87654 32109',city:'Jubilee Hills',requests:7,joined:'Feb 2025',active:true},
+    {id:3,name:'Kavitha Reddy',email:'kavitha@ex.com',phone:'+91 76543 21098',city:'Madhapur',requests:4,joined:'Mar 2025',active:true},
+    {id:4,name:'Meera Patel',email:'meera@ex.com',phone:'+91 65432 10987',city:'Gachibowli',requests:2,joined:'Mar 2025',active:true},
+  ],
+  providers:[
+    {id:1,name:'Rajesh Kumar',zone:'Madhapur',services:'Tire, Battery, Fuel',rating:4.9,jobs:89,status:'active'},
+    {id:2,name:'Suresh Mehta',zone:'Jubilee Hills',services:'Towing, Battery',rating:4.7,jobs:56,status:'active'},
+    {id:3,name:'Anil Verma',zone:'Banjara Hills',services:'All Services',rating:4.8,jobs:12,status:'pending'},
+    {id:4,name:'Pradeep Kumar',zone:'Secunderabad',services:'Fuel, Lockout',rating:4.6,jobs:34,status:'active'},
+  ],
+  requests:[
+    {id:1001,user:'Priya Sharma',service:'Flat Tire',location:'Banjara Hills',provider:'Rajesh Kumar',time:'10:24 AM',status:'completed'},
+    {id:1002,user:'Anita Rao',service:'Battery Jump',location:'Jubilee Hills',provider:'Suresh Mehta',time:'9:48 AM',status:'accepted'},
+    {id:1003,user:'Kavitha Reddy',service:'Fuel Delivery',location:'Madhapur',provider:'—',time:'9:15 AM',status:'pending'},
+    {id:1004,user:'Meera Patel',service:'Towing',location:'Gachibowli',provider:'—',time:'8:30 AM',status:'pending'},
+  ],
+  myRequests:[
+    {id:1001,service:'Flat Tire',icon:'🚗',location:'Banjara Hills',time:'10:24 AM',status:'completed'},
+    {id:1002,service:'Battery Jump',icon:'🔋',location:'Madhapur',time:'Yesterday 7:15 PM',status:'pending'},
+    {id:1003,service:'Fuel Delivery',icon:'⛽',location:'Jubilee Hills',time:'Mar 28, 3:40 PM',status:'completed'},
+  ],
+  provJobs:[
+    {id:1,user:'Priya Sharma',service:'Flat Tire',location:'Banjara Hills',phone:'+91 98765 43210',dist:'0.8 km',time:'10:24 AM',status:'completed',earned:'₹280'},
+    {id:2,user:'Anita Rao',service:'Battery Jump',location:'Jubilee Hills',phone:'+91 87654 32109',dist:'2.1 km',time:'9:48 AM',status:'accepted',earned:'₹350'},
+    {id:3,user:'Kavitha Reddy',service:'Fuel Delivery',location:'Madhapur',phone:'+91 76543 21098',dist:'1.4 km',time:'9:15 AM',status:'pending',earned:'—'},
+    {id:4,user:'Meera Patel',service:'Towing',location:'Gachibowli',phone:'+91 65432 10987',dist:'3.2 km',time:'8:30 AM',status:'pending',earned:'—'},
+  ],
+  sosAlerts:[
+    {id:1,user:'Meera P.',location:'Gachibowli',time:'5 min ago',contacts:3,status:'active'},
+    {id:2,user:'Sunita K.',location:'Kondapur',time:'2h ago',contacts:2,status:'resolved'},
+    {id:3,user:'Pooja R.',location:'Hitech City',time:'Yesterday',contacts:4,status:'resolved'},
+  ],
+  contacts:[
+    {id:1,name:'Mom',phone:'+91 98765 43210',rel:'Mother'},
+    {id:2,name:'Sis Priya',phone:'+91 87654 32109',rel:'Sister'},
+  ],
+  auditLog:[
+    {time:'10:30 AM',action:'Admin logged in','by':'admin@saferoad.in'},
+    {time:'9:55 AM',action:'Provider Anil Verma reviewed','by':'admin@saferoad.in'},
+    {time:'9:20 AM',action:'SOS #4 dispatched to police','by':'admin@saferoad.in'},
+    {time:'8:00 AM',action:'Daily report exported','by':'system'},
+  ],
+};
+
+let currentRole=null, selectedSvc=null, sosActive=false, jobFilter='all', histFilter='all', adminReqFilter='all';
+
+/* ── NAVIGATION ── */
+function goto(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('show')});
+  const s=document.getElementById(id);
+  s.classList.add('show');
+}
+
+function logout(){
+  currentRole=null;
+  goto('pg-portal');
+  toast('Logged out successfully','info');
+}
+
+/* ── LOGIN ── */
+function login(role){
+  currentRole=role;
+  if(role==='user'){
+    goto('pg-user');
+    renderUserHome();
+    renderContacts();
+    updateUserStats();
+    toast('Welcome back, Demo User! 👋','success');
+  } else if(role==='provider'){
+    goto('pg-provider');
+    renderChart('prov-chart',[8,11,6,14,17,9,5],['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],'var(--p1)',null);
+    renderProvLatest();
+    renderProvJobs();
+    renderProvHistory();
+    toast('Welcome, Rajesh Kumar! 🔧','success');
+  } else {
+    goto('pg-admin');
+    renderChart('admin-chart',[12,19,8,24,31,27,15],['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],'var(--u1)','var(--s1)',[2,4,1,5,7,3,2]);
+    renderChart('analytics-chart',[80,95,108,115,122,128],['Aug','Sep','Oct','Nov','Dec','Jan'],'var(--u1)','var(--p1)',[14,17,19,21,23,24]);
+    renderLiveFeed();
+    renderAdminReqs();
+    renderAdminUsers();
+    renderAdminProviders();
+    renderSOSAlerts();
+    renderAuditLog();
+    toast('Admin panel accessed ⚙️','info');
+  }
+}
+
+/* ── USER TABS ── */
+function uTab(tab, el){
+  ['home','request','safety','history','map'].forEach(t=>{
+    const e=document.getElementById('u-'+t);
+    if(e) e.style.display='none';
+  });
+  const target=document.getElementById('u-'+tab);
+  if(target) target.style.display='block';
+  document.querySelectorAll('#sidebar-u .nav-item').forEach(i=>{i.classList.remove('active-u')});
+  if(el) el.classList.add('active-u');
+  else {
+    const items=document.querySelectorAll('#sidebar-u .nav-item');
+    const map={home:0,request:1,safety:2,history:3,map:4};
+    if(map[tab]!=null) items[map[tab]].classList.add('active-u');
+  }
+}
+
+/* ── PROVIDER TABS ── */
+function pTab(tab, el){
+  ['overview','jobs','map','earnings','history'].forEach(t=>{
+    const e=document.getElementById('p-'+t);
+    if(e) e.style.display='none';
+  });
+  const target=document.getElementById('p-'+tab);
+  if(target) target.style.display='block';
+  document.querySelectorAll('#sidebar-p .nav-item').forEach(i=>{i.classList.remove('active-p')});
+  if(el) el.classList.add('active-p');
+}
+
+/* ── ADMIN TABS ── */
+function aTab(tab, el){
+  ['overview','requests','users','providers','sos','analytics'].forEach(t=>{
+    const e=document.getElementById('a-'+t);
+    if(e) e.style.display='none';
+  });
+  const target=document.getElementById('a-'+tab);
+  if(target) target.style.display='block';
+  document.querySelectorAll('.dash-layout aside .nav-item').forEach(i=>{i.classList.remove('active-a')});
+  if(el) el.classList.add('active-a');
+}
+
+/* ── USER RENDERS ── */
+function updateUserStats(){
+  const total=DB.myRequests.length;
+  const done=DB.myRequests.filter(r=>r.status==='completed').length;
+  const pend=DB.myRequests.filter(r=>r.status==='pending').length;
+  document.getElementById('u-stat-total').textContent=total;
+  document.getElementById('u-stat-done').textContent=done;
+  document.getElementById('u-stat-pend').textContent=pend;
+  document.getElementById('u-stat-contacts').textContent=DB.contacts.length;
+}
+
+function renderUserHome(){
+  const el=document.getElementById('u-recent-list');
+  if(!el) return;
+  const recent=DB.myRequests.slice(0,3);
+  el.innerHTML=recent.map(r=>`
+    <div class="req-card">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap3">
+          <div style="width:40px;height:40px;background:rgba(123,110,246,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${r.icon}</div>
+          <div><strong>${r.service}</strong><p class="text-muted text-sm">📍 ${r.location} · ${r.time}</p></div>
+        </div>
+        <div class="flex items-center gap2">
+          <span class="badge badge-${r.status}">${r.status}</span>
+          ${r.status==='pending'?`<button class="btn btn-ghost btn-sm" onclick="cancelRequest(${r.id})">Cancel</button>`:''}
+          ${r.status==='completed'?`<button class="btn btn-ghost btn-sm" onclick="rateService(${r.id})">Rate ⭐</button>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderContacts(){
+  const el=document.getElementById('contacts-list');
+  if(!el) return;
+  const colors=['linear-gradient(135deg,var(--s1),var(--s2))','linear-gradient(135deg,var(--u1),var(--u2))','linear-gradient(135deg,var(--p1),var(--p2))','linear-gradient(135deg,var(--a1),var(--a2))'];
+  el.innerHTML=DB.contacts.map((c,i)=>`
+    <div class="contact-card">
+      <div class="flex items-center gap3">
+        <div class="avatar" style="background:${colors[i%colors.length]}">${c.name[0]}</div>
+        <div><strong style="font-size:14px">${c.name}</strong><p class="text-muted text-xs">${c.phone}${c.rel?' · '+c.rel:''}</p></div>
+      </div>
+      <div class="flex gap2">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="callContact('${c.name}','${c.phone}')">📞</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="removeContact(${c.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+  updateUserStats();
+}
+
+function renderHistoryTable(){
+  const filtered=histFilter==='all'?DB.myRequests:DB.myRequests.filter(r=>r.status===histFilter);
+  const el=document.getElementById('history-tbody');
+  if(!el) return;
+  if(!filtered.length){el.innerHTML=`<tr><td colspan="6" class="empty"><div class="empty-icon">📋</div>No ${histFilter} requests</td></tr>`;return;}
+  el.innerHTML=filtered.map(r=>`
+    <tr>
+      <td style="color:var(--muted)">#${r.id}</td>
+      <td><strong>${r.service}</strong></td>
+      <td>📍 ${r.location}</td>
+      <td>${r.time}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Request #${r.id} details opened','info')">View</button>
+          ${r.status==='pending'?`<button class="btn btn-danger btn-sm" onclick="cancelRequest(${r.id})">Cancel</button>`:''}
+          ${r.status==='completed'?`<button class="btn btn-ghost btn-sm" onclick="rateService(${r.id})">Rate ⭐</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterHistory(status,el){
+  histFilter=status;
+  document.querySelectorAll('#hist-filter-bar .filter-btn').forEach(b=>b.classList.remove('active-u'));
+  el.classList.add('active-u');
+  renderHistoryTable();
+}
+
+/* ── SERVICE SELECTION ── */
+function selSvc(el,name,icon){
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedSvc={name,icon};
+  const btn=document.getElementById('req-submit');
+  btn.disabled=false;
+  document.getElementById('req-btn-label').textContent=`🚗 Request ${name} Now →`;
+}
+
+function submitRequest(){
+  if(!selectedSvc) return;
+  const btn=document.getElementById('req-submit');
+  btn.disabled=true;
+  document.getElementById('req-btn-label').innerHTML='<div class="spin"></div> Sending request…';
+  setTimeout(()=>{
+    const newReq={id:Date.now()%10000,service:selectedSvc.name,icon:selectedSvc.icon,location:'Hyderabad, Telangana',time:'Just now',status:'pending'};
+    DB.myRequests.unshift(newReq);
+    DB.requests.unshift({id:newReq.id,user:'Demo User',service:selectedSvc.name,location:'Hyderabad',provider:'—',time:'Just now',status:'pending'});
+    toast(`✅ ${selectedSvc.name} request sent! Provider dispatching in ~2 min`,'success');
+    selectedSvc=null;
+    document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+    btn.disabled=true;
+    document.getElementById('req-btn-label').textContent='Select a service to continue';
+    renderUserHome();
+    renderHistoryTable();
+    updateUserStats();
+  },1800);
+}
+
+function cancelRequest(id){
+  const idx=DB.myRequests.findIndex(r=>r.id===id);
+  if(idx>-1){DB.myRequests[idx].status='rejected';}
+  toast('Request cancelled','warn');
+  renderUserHome();renderHistoryTable();updateUserStats();
+}
+function rateService(id){toast('Thank you for rating! ⭐⭐⭐⭐⭐','success');}
+function refreshLocation(){toast('📍 Location refreshed: Hyderabad, Telangana','info');}
+
+/* ── SOS ── */
+function toggleSOS(){
+  sosActive=!sosActive;
+  const btn=document.getElementById('sos-btn');
+  const label=document.getElementById('sos-label');
+  const sub=document.getElementById('sos-sub');
+  const status=document.getElementById('sos-status');
+  if(sosActive){
+    btn.classList.add('active');
+    label.textContent='ACTIVE';sub.textContent='TAP TO CANCEL';
+    status.textContent='🔴 SOS ACTIVE — Emergency contacts notified with your location!';
+    status.style.color='var(--s2)';
+    DB.contacts.forEach(c=>toast(`📨 SOS alert sent to ${c.name} (${c.phone})`,'error'));
+    setTimeout(()=>toast('📍 Live location shared with all contacts','warn'),1000);
+  } else {
+    btn.classList.remove('active');
+    label.textContent='SOS';sub.textContent='TAP TO ACTIVATE';
+    status.textContent='Press the button to send an emergency alert to all contacts';
+    status.style.color='';
+    toast('✋ SOS cancelled','info');
+  }
+}
+
+function shareLocation(){toast('📍 Location shared: 17.4126, 78.4482 — Hyderabad, Telangana','info');}
+
+function startFakeCall(){
+  const name=document.getElementById('fc-name').value||'Mom';
+  closeModal('modal-fake-call');
+  toast(`📞 Incoming call from ${name} in 3 seconds…`,'info');
+  setTimeout(()=>{toast(`📲 INCOMING CALL: ${name} — Tap to answer`,'warn');},3000);
+}
+
+/* ── CONTACTS ── */
+function addContact(){
+  const name=document.getElementById('nc-name').value.trim();
+  const phone=document.getElementById('nc-phone').value.trim();
+  const rel=document.getElementById('nc-rel').value.trim();
+  if(!name||!phone){toast('Name and phone are required','error');return;}
+  DB.contacts.push({id:Date.now(),name,phone,rel});
+  closeModal('modal-add-contact');
+  document.getElementById('nc-name').value='';document.getElementById('nc-phone').value='';document.getElementById('nc-rel').value='';
+  toast(`✅ ${name} added as emergency contact`,'success');
+  renderContacts();
+}
+function removeContact(id){
+  DB.contacts=DB.contacts.filter(c=>c.id!==id);
+  toast('Contact removed','info');renderContacts();
+}
+function callContact(name,phone){toast(`📞 Calling ${name} (${phone})…`,'info');setTimeout(()=>toast(`${name} is ringing…`,'info'),2000);}
+
+/* ── PROVIDER RENDERS ── */
+function renderProvJobs(){
+  const filtered=jobFilter==='all'?DB.provJobs:DB.provJobs.filter(j=>j.status===jobFilter);
+  const el=document.getElementById('jobs-list');if(!el)return;
+  if(!filtered.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><p>No ${jobFilter} jobs</p></div>`;return;}
+  el.innerHTML=filtered.map(j=>`
+    <div class="req-card" id="job-${j.id}">
+      <div class="flex items-center justify-between mb2">
+        <div><strong style="font-size:15px">${j.user}</strong><p class="text-muted text-sm">${j.service} · ${j.dist}</p></div>
+        <span class="badge badge-${j.status}">${j.status}</span>
+      </div>
+      <div class="req-meta">
+        <span>📍 ${j.location}</span><span>⏰ ${j.time}</span>
+        <a href="tel:${j.phone}" style="color:var(--p1);text-decoration:none">${j.phone}</a>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        ${j.status==='pending'?`
+          <button class="btn btn-p btn-sm" style="flex:1" onclick="acceptJob(${j.id})">✅ Accept</button>
+          <button class="btn btn-danger btn-sm" style="flex:1" onclick="declineJob(${j.id})">✗ Decline</button>`:''}
+        ${j.status==='accepted'?`
+          <button class="btn btn-p btn-full" onclick="completeJob(${j.id})">✅ Mark as Completed</button>`:''}
+        ${j.status==='completed'?`<span style="font-size:13px;color:var(--p1)">✅ Completed · Earned ${j.earned}</span>`:''}
+        ${j.status==='rejected'?`<span style="font-size:13px;color:var(--muted)">Declined</span>`:''}
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="toast('Calling ${j.user}…','info')" title="Call">📞</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="toast('Opening map for ${j.location}…','info')" title="Navigate">🗺️</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterJobs(status,el){
+  jobFilter=status;
+  document.querySelectorAll('#jobs-filter .filter-btn').forEach(b=>b.classList.remove('active-p'));
+  el.classList.add('active-p');
+  renderProvJobs();
+}
+
+function acceptJob(id){
+  const j=DB.provJobs.find(j=>j.id===id);if(!j)return;
+  j.status='accepted';
+  toast(`✅ Accepted: ${j.service} for ${j.user} — Navigate to ${j.location}`,'success');
+  updatePendingBadge();renderProvJobs();renderProvLatest();
+}
+function declineJob(id){
+  const j=DB.provJobs.find(j=>j.id===id);if(!j)return;
+  j.status='rejected';toast('Request declined','warn');
+  updatePendingBadge();renderProvJobs();
+}
+function completeJob(id){
+  const j=DB.provJobs.find(j=>j.id===id);if(!j)return;
+  j.status='completed';j.earned='₹'+[280,350,200,800][id%4];
+  toast(`🎉 Job completed! Earned ${j.earned}`,'success');
+  updatePendingBadge();renderProvJobs();renderProvLatest();renderProvHistory();
+  document.getElementById('p-done').textContent=DB.provJobs.filter(j=>j.status==='completed').length;
+}
+function updatePendingBadge(){
+  const pend=DB.provJobs.filter(j=>j.status==='pending').length;
+  document.getElementById('pending-badge').textContent=pend;
+  document.getElementById('p-pending').textContent=pend;
+}
+function quickAccept(){
+  const alert=document.getElementById('incoming-alert');
+  if(alert) alert.style.display='none';
+  DB.provJobs.unshift({id:99,user:'Kavitha R.',service:'Flat Tire',location:'Banjara Hills',phone:'+91 76543 21098',dist:'0.8 km',time:'Just now',status:'accepted',earned:'—'});
+  toast('✅ Request accepted! Navigate to Banjara Hills','success');
+  pTab('jobs',null);renderProvJobs();
+}
+function dismissAlert(){document.getElementById('incoming-alert').style.display='none';toast('Request skipped','info');}
+function refreshJobs(){
+  toast('Jobs refreshed 🔄','info');renderProvJobs();
+}
+function renderProvLatest(){
+  const el=document.getElementById('p-latest-jobs');if(!el)return;
+  el.innerHTML=DB.provJobs.slice(0,4).map(j=>`
+    <div class="flex items-center justify-between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><strong class="text-sm">${j.user}</strong> — <span class="text-muted text-sm">${j.service}</span></div>
+      <div class="flex items-center gap2"><span class="text-muted text-xs">${j.location}</span><span class="badge badge-${j.status}">${j.status}</span></div>
+    </div>`).join('');
+}
+function renderProvHistory(){
+  const el=document.getElementById('p-history-tbody');if(!el)return;
+  const done=DB.provJobs.filter(j=>j.status==='completed'||j.status==='rejected');
+  el.innerHTML=done.map((j,i)=>`<tr><td style="color:var(--muted)">#${j.id}</td><td><strong>${j.user}</strong></td><td>${j.service}</td><td>${j.location}</td><td><span class="badge badge-${j.status}">${j.status}</span></td><td style="color:var(--p1);font-weight:700">${j.earned}</td></tr>`).join('');
+}
+
+/* ── ADMIN RENDERS ── */
+function renderLiveFeed(){
+  const el=document.getElementById('a-live-feed');if(!el)return;
+  el.innerHTML=DB.requests.map(r=>`
+    <tr>
+      <td><strong>${r.user}</strong></td><td>${r.service}</td><td>📍 ${r.location}</td>
+      <td>${r.provider}</td><td>${r.time}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="viewRequest(${r.id})">Details</button>
+          ${r.status==='pending'?`<button class="btn btn-a btn-sm" onclick="adminDispatch(${r.id})">Dispatch</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function renderAdminReqs(){
+  const filtered=adminReqFilter==='all'?DB.requests:DB.requests.filter(r=>r.status===adminReqFilter);
+  const el=document.getElementById('a-req-tbody');if(!el)return;
+  el.innerHTML=filtered.map(r=>`
+    <tr>
+      <td style="color:var(--muted)">#${r.id}</td><td><strong>${r.user}</strong></td><td>${r.service}</td>
+      <td>${r.location}</td><td>${r.provider}</td><td>${r.time}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost btn-sm" onclick="viewRequest(${r.id})">👁</button>
+          ${r.status==='pending'?`<button class="btn btn-a btn-sm" onclick="adminDispatch(${r.id})">Dispatch</button>`:''}
+          <button class="btn btn-ghost btn-sm" onclick="deleteAdminReq(${r.id})">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function filterAdminReqs(status,el){
+  adminReqFilter=status;
+  document.querySelectorAll('.filter-bar .filter-btn').forEach(b=>b.classList.remove('active-a'));
+  el.classList.add('active-a');renderAdminReqs();
+}
+function searchRequests(q){
+  const filtered=q?DB.requests.filter(r=>r.user.toLowerCase().includes(q.toLowerCase())||r.service.toLowerCase().includes(q.toLowerCase())):DB.requests;
+  const el=document.getElementById('a-req-tbody');if(!el)return;
+  el.innerHTML=filtered.map(r=>`<tr><td>#${r.id}</td><td><strong>${r.user}</strong></td><td>${r.service}</td><td>${r.location}</td><td>${r.provider}</td><td>${r.time}</td><td><span class="badge badge-${r.status}">${r.status}</span></td><td><button class="btn btn-ghost btn-sm" onclick="viewRequest(${r.id})">View</button></td></tr>`).join('');
+}
+function viewRequest(id){toast(`Viewing request #${id} details`,'info');}
+function adminDispatch(id){
+  const r=DB.requests.find(r=>r.id===id);if(!r)return;
+  r.status='accepted';r.provider='Rajesh Kumar';
+  toast(`✅ Request #${id} dispatched to Rajesh Kumar!`,'success');
+  renderAdminReqs();renderLiveFeed();
+}
+function deleteAdminReq(id){
+  DB.requests=DB.requests.filter(r=>r.id!==id);
+  toast('Request removed','warn');renderAdminReqs();
+}
+function adminAddRequest(){
+  const name=document.getElementById('ar-name').value.trim();
+  const type=document.getElementById('ar-type').value;
+  const loc=document.getElementById('ar-loc').value.trim()||'Hyderabad';
+  if(!name){toast('User name required','error');return;}
+  const newId=DB.requests.length?Math.max(...DB.requests.map(r=>r.id))+1:1000;
+  DB.requests.unshift({id:newId,user:name,service:type,location:loc,provider:'—',time:'Just now',status:'pending'});
+  closeModal('modal-add-request');
+  toast(`Request #${newId} created for ${name}`,'success');
+  renderAdminReqs();renderLiveFeed();
+}
+function renderAdminUsers(){
+  const el=document.getElementById('a-users-tbody');if(!el)return;
+  el.innerHTML=DB.users.map(u=>`
+    <tr>
+      <td><strong>${u.name}</strong></td><td>${u.email}</td><td>${u.phone}</td>
+      <td>${u.requests}</td><td>${u.joined}</td>
+      <td><span class="badge ${u.active?'badge-accepted':'badge-rejected'}">${u.active?'Active':'Suspended'}</span></td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Viewing user ${u.name}','info')">View</button>
+          <button class="btn btn-danger btn-sm" onclick="toggleUser(${u.id})">${u.active?'Suspend':'Restore'}</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function toggleUser(id){
+  const u=DB.users.find(u=>u.id===id);if(!u)return;
+  u.active=!u.active;
+  toast(`User ${u.name} ${u.active?'restored':'suspended'}`,'warn');renderAdminUsers();
+}
+function adminAddUser(){
+  const fn=document.getElementById('au-fn').value.trim();
+  const ln=document.getElementById('au-ln').value.trim();
+  const email=document.getElementById('au-email').value.trim();
+  const phone=document.getElementById('au-phone').value.trim();
+  if(!fn||!email){toast('First name and email required','error');return;}
+  DB.users.push({id:Date.now(),name:fn+' '+ln,email,phone,city:'Hyderabad',requests:0,joined:'Apr 2025',active:true});
+  closeModal('modal-add-user');
+  toast(`User ${fn} ${ln} created ✅`,'success');renderAdminUsers();
+}
+function renderAdminProviders(){
+  const el=document.getElementById('a-prov-tbody');if(!el)return;
+  el.innerHTML=DB.providers.map(p=>`
+    <tr>
+      <td><strong>${p.name}</strong></td><td>${p.zone}</td><td>${p.services}</td>
+      <td>⭐ ${p.rating}</td><td>${p.jobs}</td>
+      <td><span class="badge ${p.status==='active'?'badge-accepted':p.status==='pending'?'badge-pending':'badge-rejected'}">${p.status}</span></td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Viewing ${p.name} profile','info')">View</button>
+          ${p.status==='pending'?`<button class="btn btn-p btn-sm" onclick="approveProvider(${p.id})">Approve</button>`:''}
+          ${p.status==='active'?`<button class="btn btn-danger btn-sm" onclick="deactivateProvider(${p.id})">Deactivate</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function approveProvider(id){
+  const p=DB.providers.find(p=>p.id===id);if(!p)return;
+  p.status='active';toast(`${p.name} approved as provider ✅`,'success');renderAdminProviders();
+  addAuditLog(`Provider ${p.name} approved`);
+}
+function deactivateProvider(id){
+  const p=DB.providers.find(p=>p.id===id);if(!p)return;
+  p.status='inactive';toast(`${p.name} deactivated`,'warn');renderAdminProviders();
+}
+function adminAddProvider(){
+  const name=document.getElementById('ap-name').value.trim();
+  const zone=document.getElementById('ap-zone').value;
+  const phone=document.getElementById('ap-phone').value.trim();
+  if(!name){toast('Provider name required','error');return;}
+  DB.providers.push({id:Date.now(),name,zone,services:'Flat Tire',rating:0,jobs:0,status:'pending'});
+  closeModal('modal-add-provider');
+  toast(`${name} onboarded (pending verification) ✅`,'success');renderAdminProviders();
+}
+function renderSOSAlerts(){
+  const el=document.getElementById('a-sos-tbody');if(!el)return;
+  el.innerHTML=DB.sosAlerts.map(s=>`
+    <tr>
+      <td><strong>${s.user}</strong></td><td>📍 ${s.location}</td><td>${s.time}</td>
+      <td>${s.contacts} contacts</td>
+      <td><span class="badge ${s.status==='active'?'badge-sos':'badge-completed'}">${s.status==='active'?'🔴 Active':'Resolved'}</span></td>
+      <td>
+        <div style="display:flex;gap:5px">
+          ${s.status==='active'?`<button class="btn btn-sos btn-sm" onclick="dispatchEmergency()">Dispatch</button>`:''}
+          ${s.status==='active'?`<button class="btn btn-ghost btn-sm" onclick="resolveSOSItem(${s.id})">Resolve</button>`:''}
+          <button class="btn btn-ghost btn-sm" onclick="toast('SOS report for ${s.user}','info')">Report</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function resolveSOSItem(id){
+  const s=DB.sosAlerts.find(s=>s.id===id);if(!s)return;
+  s.status='resolved';toast('SOS resolved ✅','success');renderSOSAlerts();
+}
+function renderAuditLog(){
+  const el=document.getElementById('audit-log-list');if(!el)return;
+  el.innerHTML=DB.auditLog.map(l=>`<div class="info-box" style="border-radius:var(--r8)"><strong>${l.time}</strong> — ${l.action} <span style="color:var(--muted);font-size:11px">(${l.by})</span></div>`).join('');
+}
+function addAuditLog(action){
+  const now=new Date().toLocaleTimeString();
+  DB.auditLog.unshift({time:now,action,by:'admin@saferoad.in'});
+  renderAuditLog();
+}
+function dispatchEmergency(){
+  toast('🚨 Emergency team dispatched to Gachibowli!','error');
+  DB.sosAlerts[0].status='resolved';
+  setTimeout(()=>toast('🚔 Police unit ETA: 3 minutes','warn'),1500);
+  renderSOSAlerts();addAuditLog('Emergency team dispatched — Meera P., Gachibowli');
+}
+function resolveSOS(){
+  DB.sosAlerts[0].status='resolved';
+  toast('SOS resolved ✅','success');renderSOSAlerts();
+  document.querySelector('.danger-box').style.display='none';
+}
+function adminRefresh(){toast('All data refreshed 🔄','info');renderLiveFeed();renderAdminReqs();}
+function exportData(){
+  toast('📤 CSV export generating…','info');
+  setTimeout(()=>toast('✅ report.csv downloaded!','success'),2000);
+}
+
+/* ── CHART ENGINE ── */
+function renderChart(containerId, data, labels, color1, color2, data2){
+  const el=document.getElementById(containerId);if(!el)return;
+  const max=Math.max(...data,...(data2||[]));
+  el.innerHTML=data.map((v,i)=>`
+    <div class="bar-col">
+      <div class="bar-val">${v}</div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;gap:2px">
+        ${data2?`<div class="bar" style="height:${Math.round((data2[i]/max)*100)}%;background:${color2};opacity:.65"></div>`:''}
+        <div class="bar" style="height:${Math.round((v/max)*100)}%;background:${color1}"></div>
+      </div>
+      <div class="bar-label">${labels[i]}</div>
+    </div>`).join('');
+}
+
+/* ── MODALS ── */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function overlayClose(e,overlay){if(e.target===overlay)overlay.classList.remove('open');}
+
+/* ── TOASTS ── */
+function toast(msg,type='info'){
+  const icons={success:'✅',error:'🚨',info:'ℹ️',warn:'⚠️'};
+  const container=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span style="flex:1">${msg}</span><button class="t-close" onclick="this.parentElement.remove()">×</button>`;
+  container.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},4500);
+}
+
+/* ── GLOBAL KEYBOARD ESC ── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
+});
+
+/* ── INIT user tabs (show home by default) ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  // pre-load history table when tab switches
+  const histEl=document.getElementById('u-history');
+  if(histEl){const obs=new MutationObserver(()=>{if(histEl.style.display!=='none')renderHistoryTable();});obs.observe(histEl,{attributes:true,attributeFilter:['style']});}
+});
+</script>
+</body>
+</html>
